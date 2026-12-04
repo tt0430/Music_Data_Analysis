@@ -1,0 +1,12 @@
+---
+title: "datacleaning"
+author: "Jo-Tung Wang"
+date: "2026-12-04"
+output: html_document
+---
+
+import the data
+```{r}
+
+```
+
