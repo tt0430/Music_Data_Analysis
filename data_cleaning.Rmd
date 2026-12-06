@@ -4,9 +4,14 @@ author: "Jo-Tung Wang"
 date: "2026-12-04"
 output: html_document
 ---
+Libraries
+```{r}
+library(here)
+library(readr)
+```
 
 import the data
 ```{r}
-
+data <- read_csv(here("data", "dataset.csv"))
 ```
 
