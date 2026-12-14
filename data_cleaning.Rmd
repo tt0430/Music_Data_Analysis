@@ -8,10 +8,96 @@ Libraries
 ```{r}
 library(here)
 library(readr)
+library(data.table)
+library(ggplot2)
 ```
 
 import the data
 ```{r}
-data <- read_csv(here("data", "dataset.csv"))
+data <- fread(here("data", "dataset.csv"))
+data
+nrow(data)
+ncol(data)
+```
+
+What features make songs popular?
+```{r}
+#feature_cols <- c("artists", "album_name", "duration_ms", "danceability", "energy", "loudness", "speechiness", "acousticness", "instrumentalness", "liveness", "valence", "tempo", "track_genre")
+
+# artists
+data[, .(frequency = .N), by = "artists"][order(-frequency)][1:10, ] |>
+  ggplot(aes(x = reorder(artists, frequency), y = frequency)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Top 10 Künstler nach Anzahl der Songs",
+    x = NULL,
+    y = "Anzahl Songs"
+  ) +
+  theme_minimal()
+
+# album name
+data[, .(frequency = .N), by = "album_name"][order(-frequency)][1:10, ] |>
+  ggplot(aes(x = reorder(album_name, frequency), y = frequency)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Top 10 Alben nach Anzahl der Songs",
+    x = NULL,
+    y = "Anzahl Songs"
+  ) +
+  theme_minimal()
+
+# duration_ms in duration_min
+data[, duration_min := duration_ms / 60000]
+data[, .(frequency = .N), by = "duration_min"][order(-frequency)][1:20, ] |>
+  ggplot(aes(x = duration_min)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  labs(title = "Verteilung der Songlänge",
+  x = "Dauer (in Minuten)",
+  y = "Anzahl Songs"
+  ) +
+theme_minimal()
+
+
+# danceability
+data[, .(frequency = .N), by = "danceability"][order(-frequency)][1:50, ] |>
+ggplot(aes(x = danceability)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  labs(title = "Verteilung von Danceability", x = "Danceability", y = "Anzahl Songs") +
+  theme_minimal()
+
+# energy
+data[, .(frequency = .N), by = "energy"][order(-frequency)][1:50, ] |>
+  ggplot(aes(x = energy)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  labs(title = "Verteilung von Energy", x = "Energy", y = "Anzahl Songs") +
+  theme_minimal()
+
+data[, .(frequency = .N), by = "loudness"][order(-frequency)][1:50, ]
+data[, .(frequency = .N), by = "speechiness"][order(-frequency)][1:50, ]
+data[, .(frequency = .N), by = "acousticness"][order(-frequency)][1:50, ]
+data[, .(frequency = .N), by = "instrumentalness"][order(-frequency)][1:50, ]
+data[, .(frequency = .N), by = "liveness"][order(-frequency)][1:50, ]
+data[, .(frequency = .N), by = "valence"][order(-frequency)][1:50, ]
+data[, .(frequency = .N), by = "tempo"][order(-frequency)][1:50, ]
+
+# track_genre
+data[, .(frequency = .N), by = "track_genre"][order(-frequency)][1:50, ] |>
+  ggplot(aes(x = reorder(track_genre, frequency), y = frequency)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(title = "Top 20 Genres", x = NULL, y = "Anzahl Songs") +
+  theme_minimal()
+```
+
+Do different genres have different audio patterns?
+```{r}
+
+```
+
+What are the characteristics or trending songs?
+```{r}
+
 ```
 
