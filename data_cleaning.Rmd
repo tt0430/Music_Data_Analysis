@@ -20,74 +20,109 @@ nrow(data)
 ncol(data)
 ```
 
+data cleaning and data manipulation
+```{r}
+data[, duration_min := duration_ms / 60000]
+#feature_cols <- c("artists", "album_name", "duration_ms", "danceability", "energy", "loudness", "speechiness", "acousticness", "instrumentalness", "liveness", "valence", "tempo", "track_genre")
+```
+
+
+
 What features make songs popular?
 ```{r}
-#feature_cols <- c("artists", "album_name", "duration_ms", "danceability", "energy", "loudness", "speechiness", "acousticness", "instrumentalness", "liveness", "valence", "tempo", "track_genre")
+# numeric variables
+num_cols <- c("duration_min", "danceability", "energy", "loudness",
+              "speechiness", "acousticness", "instrumentalness",
+              "liveness", "valence", "tempo")
 
-# artists
-data[, .(frequency = .N), by = "artists"][order(-frequency)][1:10, ] |>
-  ggplot(aes(x = reorder(artists, frequency), y = frequency)) +
-  geom_col(fill = "steelblue") +
-  coord_flip() +
+
+data_num <- melt(
+  data[, ..num_cols],
+  measure.vars  = num_cols,
+  variable.name = "feature",
+  value.name    = "value"
+)
+
+ggplot(data_num, aes(x = value)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  facet_wrap(~ feature, scales = "free") +
   labs(
-    title = "Top 10 Künstler nach Anzahl der Songs",
+    title = "Überblick: Verteilung aller numerischen Audio-Features",
     x = NULL,
     y = "Anzahl Songs"
   ) +
   theme_minimal()
 
-# album name
-data[, .(frequency = .N), by = "album_name"][order(-frequency)][1:10, ] |>
-  ggplot(aes(x = reorder(album_name, frequency), y = frequency)) +
+# artists variable
+data_artist_freq <- data[
+  !is.na(artists) & artists != "",
+  .(frequency = .N),
+  by = artists
+][order(-frequency)]
+
+
+ggplot(data_artist_freq[frequency >= 100], aes(x = reorder(artists, frequency), y = frequency)) +
   geom_col(fill = "steelblue") +
   coord_flip() +
   labs(
-    title = "Top 10 Alben nach Anzahl der Songs",
-    x = NULL,
-    y = "Anzahl Songs"
+    title = "Häufigkeit pro Künstler (ab 100 Songs)",
+    x = "Künstler",
+    y = "Frequency"
   ) +
   theme_minimal()
 
-# duration_ms in duration_min
-data[, duration_min := duration_ms / 60000]
-data[, .(frequency = .N), by = "duration_min"][order(-frequency)][1:20, ] |>
-  ggplot(aes(x = duration_min)) +
-  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
-  labs(title = "Verteilung der Songlänge",
-  x = "Dauer (in Minuten)",
-  y = "Anzahl Songs"
-  ) +
-theme_minimal()
+# album_name variable
+data_album_freq <- data[
+  !is.na(album_name) & album_name != "",
+  .(frequency = .N),
+  by = album_name
+][order(-frequency)]
 
 
-# danceability
-data[, .(frequency = .N), by = "danceability"][order(-frequency)][1:50, ] |>
-ggplot(aes(x = danceability)) +
-  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
-  labs(title = "Verteilung von Danceability", x = "Danceability", y = "Anzahl Songs") +
-  theme_minimal()
-
-# energy
-data[, .(frequency = .N), by = "energy"][order(-frequency)][1:50, ] |>
-  ggplot(aes(x = energy)) +
-  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
-  labs(title = "Verteilung von Energy", x = "Energy", y = "Anzahl Songs") +
-  theme_minimal()
-
-data[, .(frequency = .N), by = "loudness"][order(-frequency)][1:50, ]
-data[, .(frequency = .N), by = "speechiness"][order(-frequency)][1:50, ]
-data[, .(frequency = .N), by = "acousticness"][order(-frequency)][1:50, ]
-data[, .(frequency = .N), by = "instrumentalness"][order(-frequency)][1:50, ]
-data[, .(frequency = .N), by = "liveness"][order(-frequency)][1:50, ]
-data[, .(frequency = .N), by = "valence"][order(-frequency)][1:50, ]
-data[, .(frequency = .N), by = "tempo"][order(-frequency)][1:50, ]
-
-# track_genre
-data[, .(frequency = .N), by = "track_genre"][order(-frequency)][1:50, ] |>
-  ggplot(aes(x = reorder(track_genre, frequency), y = frequency)) +
+ggplot(data_album_freq[frequency >= 70], aes(x = reorder(album_name, frequency), y = frequency)) +
   geom_col(fill = "steelblue") +
   coord_flip() +
-  labs(title = "Top 20 Genres", x = NULL, y = "Anzahl Songs") +
+  labs(
+    title = "Häufigkeit pro Alben (ab 100 Songs)",
+    x = "Album",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+
+# track_name variable
+data_track_freq <- data[
+  !is.na(track_name) & track_name != "",
+  .(frequency = .N),
+  by = track_name
+][order(-frequency)]
+
+
+ggplot(data_track_freq[frequency >= 50], aes(x = reorder(track_name, frequency), y = frequency)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Häufigkeit pro Song (ab 100 Songs)",
+    x = "Song",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+
+# track_genre variable
+data_trackg_freq <- data[
+  !is.na(track_genre) & track_genre != "",
+  .(frequency = .N),
+  by = track_genre
+][order(-frequency)]
+
+
+ggplot(data_trackg_freq[frequency >= 70], aes(x = reorder(track_genre, frequency), y = frequency)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Häufigkeit pro Genre (ab 100 )",
+    x = "Genre",
+    y = "Frequency"
+  ) +
   theme_minimal()
 ```
 

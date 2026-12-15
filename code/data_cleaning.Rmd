@@ -1,0 +1,138 @@
+---
+title: "datacleaning"
+author: "Jo-Tung Wang"
+date: "2026-12-04"
+output: html_document
+---
+Libraries
+```{r}
+library(here)
+library(readr)
+library(data.table)
+library(ggplot2)
+```
+
+import the data
+```{r}
+data <- fread(here("data", "dataset.csv"))
+data
+nrow(data)
+ncol(data)
+```
+
+data cleaning and data manipulation
+```{r}
+data[, duration_min := duration_ms / 60000]
+#feature_cols <- c("artists", "album_name", "duration_ms", "danceability", "energy", "loudness", "speechiness", "acousticness", "instrumentalness", "liveness", "valence", "tempo", "track_genre")
+```
+
+
+
+What features make songs popular?
+```{r}
+# numeric variables
+num_cols <- c("duration_min", "danceability", "energy", "loudness",
+              "speechiness", "acousticness", "instrumentalness",
+              "liveness", "valence", "tempo")
+
+
+data_num <- melt(
+  data[, ..num_cols],
+  measure.vars  = num_cols,
+  variable.name = "feature",
+  value.name    = "value"
+)
+
+ggplot(data_num, aes(x = value)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  facet_wrap(~ feature, scales = "free") +
+  labs(
+    title = "Überblick: Verteilung aller numerischen Audio-Features",
+    x = NULL,
+    y = "Anzahl Songs"
+  ) +
+  theme_minimal()
+
+# artists variable
+data_artist_freq <- data[
+  !is.na(artists) & artists != "",
+  .(frequency = .N),
+  by = artists
+][order(-frequency)]
+
+
+ggplot(data_artist_freq[frequency >= 100], aes(x = reorder(artists, frequency), y = frequency)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Häufigkeit pro Künstler (ab 100 Songs)",
+    x = "Künstler",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+
+# album_name variable
+data_album_freq <- data[
+  !is.na(album_name) & album_name != "",
+  .(frequency = .N),
+  by = album_name
+][order(-frequency)]
+
+
+ggplot(data_album_freq[frequency >= 70], aes(x = reorder(album_name, frequency), y = frequency)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Häufigkeit pro Alben (ab 100 Songs)",
+    x = "Album",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+
+# track_name variable
+data_track_freq <- data[
+  !is.na(track_name) & track_name != "",
+  .(frequency = .N),
+  by = track_name
+][order(-frequency)]
+
+
+ggplot(data_track_freq[frequency >= 50], aes(x = reorder(track_name, frequency), y = frequency)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Häufigkeit pro Song (ab 100 Songs)",
+    x = "Song",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+
+# track_genre variable
+data_trackg_freq <- data[
+  !is.na(track_genre) & track_genre != "",
+  .(frequency = .N),
+  by = track_genre
+][order(-frequency)]
+
+
+ggplot(data_trackg_freq[frequency >= 70], aes(x = reorder(track_genre, frequency), y = frequency)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Häufigkeit pro Genre (ab 100 )",
+    x = "Genre",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+```
+
+Do different genres have different audio patterns?
+```{r}
+
+```
+
+What are the characteristics or trending songs?
+```{r}
+
+```
+
